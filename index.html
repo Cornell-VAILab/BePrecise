@@ -1,0 +1,281 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#ffffff"><meta name="description" content="A lightweight attribute encoder that enriches frozen pretrained generators with precise control over numerical and categorical attributes, from 3D chest CT to satellite images and character videos.">
+<title>Be Precise · Structured Attribute Control</title>
+<link rel="stylesheet" href="style.css?v=25">
+<script defer src="page.js?v=1"></script><script defer src="teaser.js?v=4"></script><script defer src="qual-data.js?v=12"></script><script defer src="qual.js?v=7"></script><script defer src="method.js?v=6"></script>
+</head>
+<body>
+<nav class="section-nav" aria-label="Page sections">
+  <a href="#top">Overview</a>
+  <a href="#tldr">TL;DR</a>
+  <a href="#abstract">Abstract</a>
+  <a href="#method">Method</a>
+  <a href="#results">Results</a>
+  <a href="#citation">BibTeX</a>
+</nav>
+<main id="top">
+<section class="hero">
+<h1><span class="hero-title"><span>Be <span class="sr">P</span><svg class="ruler-p" viewBox="-2 -2 77 104" aria-hidden="true"><defs><linearGradient id="ruler-p-fill" x1="0" x2="0" y1="0" y2="1"><stop offset="0" stop-color="#FBD96B"/><stop offset="1" stop-color="#F2B93B"/></linearGradient></defs><path d="M21 0H44A29 29 0 0 1 44 58H21V39H44A10 10 0 0 0 44 19H21Z" fill="url(#ruler-p-fill)" stroke="#16181d" stroke-width="3" stroke-linejoin="round"/><rect x="0" y="0" width="21" height="100" rx="1.5" fill="url(#ruler-p-fill)" stroke="#16181d" stroke-width="3"/><path d="M0 10h5M0 20h5M0 30h5M0 40h5M0 50h9M0 60h5M0 70h5M0 80h5M0 90h5M29 0v4.5M29 58v-4.5M37 0v4.5M37 58v-4.5M55.10 2.21L53.38 6.36M64.51 8.49L61.32 11.68M70.79 17.90L66.64 19.62M73.00 29.00L65.50 29.00M70.79 40.10L66.64 38.38M64.51 49.51L61.32 46.32M55.10 55.79L53.38 51.64" stroke="#16181d" stroke-width="2.2" stroke-linecap="round" fill="none"/></svg>recise</span></span><span class="sr">:</span><small>Enriching Pretrained Generators with Structured Attribute Control</small></h1>
+<!-- TODO: paper / code URLs. -->
+<p class="authors"><span><a href="https://hao-pt.github.io/">Hao Phung</a><sup>1</sup></span> <span><a href="https://lfb-1.github.io/">Fengbei Liu</a><sup>1</sup></span> <span><a href="https://scholar.google.com/citations?user=0KzT3pkAAAAJ&amp;hl=en">Ilan Richter</a><sup>2</sup></span> <span><a href="https://destrin.tech.cornell.edu/">Deborah Estrin</a><sup>1,3</sup></span> <span><a href="https://sabuncu.engineering.cornell.edu/">Mert R. Sabuncu</a><sup>1,3</sup></span> <span><a href="https://www.cs.cornell.edu/~he93/">Hadar Averbuch-Elor</a><sup>1</sup></span></p>
+<p class="affils"><span><sup>1</sup> <a href="https://www.cornell.edu/">Cornell University</a></span> <span><sup>2</sup> <a href="https://www.cuimc.columbia.edu/">Columbia University Irving Medical Center</a></span> <span><sup>3</sup> <a href="https://weill.cornell.edu/">Weill Cornell Medicine</a></span></p>
+<div class="links"><button disabled><svg aria-hidden="true" fill="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><title>arXiv</title><path d="M3.8423 0a1.0037 1.0037 0 0 0-.922.6078c-.1536.3687-.0438.6275.2938 1.1113l6.9185 8.3597-1.0223 1.1058a1.0393 1.0393 0 0 0 .003 1.4229l1.2292 1.3135-5.4391 6.4444c-.2803.299-.4538.823-.2971 1.1986a1.0253 1.0253 0 0 0 .9585.635.9133.9133 0 0 0 .6891-.3405l5.783-6.126 7.4902 8.0051a.8527.8527 0 0 0 .6835.2597.9575.9575 0 0 0 .8777-.6138c.1577-.377-.017-.7502-.306-1.1407l-7.0518-8.3418 1.0632-1.13a.9626.9626 0 0 0 .0089-1.3165L4.6336.4639s-.3733-.4535-.768-.463zm0 .272h.0166c.2179.0052.4874.2715.5644.3639l.005.006.0052.0055 10.169 10.9905a.6915.6915 0 0 1-.0072.945l-1.0666 1.133-1.4982-1.7724-8.5994-10.39c-.3286-.472-.352-.6183-.2592-.841a.7307.7307 0 0 1 .6704-.4401Zm14.341 1.5701a.877.877 0 0 0-.6554.2418l-5.6962 6.1584 1.6944 1.8319 5.3089-6.5138c.3251-.4335.479-.6603.3247-1.0292a1.1205 1.1205 0 0 0-.9763-.689zm-7.6557 12.2823 1.3186 1.4135-5.7864 6.1295a.6494.6494 0 0 1-.4959.26.7516.7516 0 0 1-.706-.4669c-.1119-.2682.0359-.6864.2442-.9083l.0051-.0055.0047-.0055z"/></svg>Paper <small>TBD</small></button><button disabled><svg aria-hidden="true" fill="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><title>GitHub</title><path d="M12 .297c-6.63 0-12 5.373-12 12 0 5.303 3.438 9.8 8.205 11.385.6.113.82-.258.82-.577 0-.285-.01-1.04-.015-2.04-3.338.724-4.042-1.61-4.042-1.61C4.422 18.07 3.633 17.7 3.633 17.7c-1.087-.744.084-.729.084-.729 1.205.084 1.838 1.236 1.838 1.236 1.07 1.835 2.809 1.305 3.495.998.108-.776.417-1.305.76-1.605-2.665-.3-5.466-1.332-5.466-5.93 0-1.31.465-2.38 1.235-3.22-.135-.303-.54-1.523.105-3.176 0 0 1.005-.322 3.3 1.23.96-.267 1.98-.399 3-.405 1.02.006 2.04.138 3 .405 2.28-1.552 3.285-1.23 3.285-1.23.645 1.653.24 2.873.12 3.176.765.84 1.23 1.91 1.23 3.22 0 4.61-2.805 5.625-5.475 5.92.42.36.81 1.096.81 2.22 0 1.606-.015 2.896-.015 3.286 0 .315.21.69.825.57C20.565 22.092 24 17.592 24 12.297c0-6.627-5.373-12-12-12"/></svg>Code <small>TBD</small></button></div>
+</section>
+
+<section class="teaser-live" id="teaser" aria-labelledby="teaser-cap">
+<svg width="0" height="0" aria-hidden="true" style="position:absolute"><defs><marker id="tz-ah" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="4.2" markerHeight="4.2" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#FFD60A"/></marker></defs></svg>
+<div class="tz-card">
+<div class="tz-left">
+<p class="tz-title">Structured attributes</p>
+<div class="tz-reel" id="tz-reel" aria-hidden="true"><div class="tz-window"></div></div>
+</div>
+<svg class="tz-panel" id="tz-sex" viewBox="338 116 298 322" role="img" aria-labelledby="tz-sex-desc">
+<desc id="tz-sex-desc">Sex, female versus male. Text-only conditioning (top row) leaves the chest wall unchanged; our method (bottom row) adds breast tissue for the female patient.</desc>
+<g class="tz-head"><rect x="364" y="121" width="124" height="18" rx="5" fill="#FFB7FF"/><text class="tz-chip" x="426" y="130">Female</text><rect x="508" y="121" width="124" height="18" rx="5" fill="#FFB7FF"/><text class="tz-chip" x="570" y="130">Male</text></g>
+<text class="tz-rowlab" transform="translate(351.5 207) rotate(-90)">Text only</text>
+<text class="tz-rowlab" transform="translate(351.5 344) rotate(-90)">Ours</text>
+<g class="tz-ph"><rect x="364" y="145" width="124" height="124"/><rect x="508" y="145" width="124" height="124"/><rect x="364" y="282" width="124" height="124"/><rect x="508" y="282" width="124" height="124"/></g>
+<g class="tz-a"><image href="assets/teaser/sex-text-female.webp" x="364" y="145" width="124" height="124"/><image href="assets/teaser/sex-text-male.webp" x="508" y="145" width="124" height="124"/></g>
+<g class="tz-b"><rect class="tz-box" x="366" y="170" width="39" height="29" pathLength="1"/><rect class="tz-box" x="518" y="170" width="39" height="29" pathLength="1"/><line class="tz-arrow" x1="406" y1="185" x2="517" y2="185" pathLength="1"/><g transform="translate(498 172) scale(.13208) translate(-48 -48)"><path class="tz-icon tz-no" d="M83.4 21.1L74.9 12.6L48 39.5L21.1 12.6L12.6 21.1L39.5 48L12.6 74.9L21.1 83.4L48 56.5L74.9 83.4L83.4 74.9L56.5 48Z"/></g></g>
+<g class="tz-c"><image href="assets/teaser/sex-ours-female.webp" x="364" y="282" width="124" height="124"/><image href="assets/teaser/sex-ours-male.webp" x="508" y="282" width="124" height="124"/></g>
+<g class="tz-d"><rect class="tz-box" x="366" y="315" width="39" height="29" pathLength="1"/><rect class="tz-box" x="520" y="315" width="39" height="29" pathLength="1"/><line class="tz-arrow" x1="406" y1="329" x2="519" y2="329" pathLength="1"/><g transform="translate(498 316) scale(.13208) translate(-48 -48.25)"><path class="tz-icon tz-yes" d="M86.1 15.8L34.9 64.2L10.3 39L1.8 47.1L34.5 80.7L43.1 72.7L94.2 24.2Z"/></g></g>
+<text class="tz-q" x="498" y="425">Does the amount of <tspan class="tz-kw" fill="#D040D0">breast tissue</tspan> change?</text>
+</svg>
+<svg class="tz-panel" id="tz-nodule" viewBox="626 116 298 322" role="img" aria-labelledby="tz-nodule-desc">
+<desc id="tz-nodule-desc">Lung nodule volume, 0 versus 2000 cubic millimetres. Text-only conditioning (top row) shows no nodule; our method (bottom row) adds a visible nodule, enlarged in the inset.</desc>
+<g class="tz-head"><rect x="652" y="122" width="124" height="18" rx="5" fill="#B2EAFF"/><text class="tz-chip" x="714" y="131">0 mm³</text><rect x="796" y="122" width="124" height="18" rx="5" fill="#B2EAFF"/><text class="tz-chip" x="858" y="131">2000 mm³</text></g>
+<text class="tz-rowlab" transform="translate(639.5 208) rotate(-90)">Text only</text>
+<text class="tz-rowlab" transform="translate(639.5 345) rotate(-90)">Ours</text>
+<g class="tz-ph"><rect x="652" y="146" width="124" height="124"/><rect x="796" y="146" width="124" height="124"/><rect x="652" y="283" width="124" height="124"/><rect x="796" y="283" width="124" height="124"/></g>
+<g class="tz-a"><image href="assets/teaser/nodule-text-0.webp" x="652" y="146" width="124" height="124"/><image href="assets/teaser/nodule-text-2000.webp" x="796" y="146" width="124" height="124"/></g>
+<g class="tz-b"><rect class="tz-box" x="737" y="208" width="18" height="18" pathLength="1"/><rect class="tz-box" x="883" y="208" width="18" height="18" pathLength="1"/><line class="tz-arrow" x1="756" y1="217" x2="882" y2="217" pathLength="1"/><g transform="translate(786 204) scale(.13208) translate(-48 -48)"><path class="tz-icon tz-no" d="M83.4 21.1L74.9 12.6L48 39.5L21.1 12.6L12.6 21.1L39.5 48L12.6 74.9L21.1 83.4L48 56.5L74.9 83.4L83.4 74.9L56.5 48Z"/></g></g>
+<g class="tz-c"><image href="assets/teaser/nodule-ours-0.webp" x="652" y="283" width="124" height="124"/><image href="assets/teaser/nodule-ours-2000.webp" x="796" y="283" width="124" height="124"/></g>
+<g class="tz-d"><rect class="tz-box" x="737" y="346" width="18" height="18" pathLength="1"/><rect class="tz-box" x="883" y="346" width="18" height="18" pathLength="1"/><line class="tz-arrow" x1="756" y1="355" x2="882" y2="355" pathLength="1"/><g transform="translate(786 342) scale(.13208) translate(-48 -48.25)"><path class="tz-icon tz-yes" d="M86.1 15.8L34.9 64.2L10.3 39L1.8 47.1L34.5 80.7L43.1 72.7L94.2 24.2Z"/></g>
+<g class="tz-inset"><line x1="870" y1="333" x2="883" y2="346"/><line x1="920" y1="333" x2="901" y2="346"/><svg x="870" y="283" width="50" height="50" viewBox="361.1 260 74 74"><image href="assets/teaser/nodule-ours-2000.webp" width="512" height="512"/></svg><rect x="870" y="283" width="50" height="50"/></g></g>
+<text class="tz-q" x="786" y="425">Does the amount of <tspan class="tz-kw" fill="#1A9FD9">lung nodule</tspan> change?</text>
+</svg>
+<input class="tz-seek" id="tz-seek" type="range" min="0" max="21000" step="10" value="0" aria-label="Scrub through the teaser animation (Space pauses or resumes)">
+<p class="sr" id="tz-playback-status" role="status"></p>
+</div>
+<div class="tz-bar"><p id="teaser-cap">We introduce a lightweight structured attribute encoder that enriches pretrained generative models with precise control over numerical and categorical attributes across diverse domains. Representative structured attributes for 3D chest CT generation are shown on the left. As illustrated on the right, our approach (bottom) faithfully reflects specified changes in the <span class="tz-cap-sex">sex</span> and <span class="tz-cap-nodule">lung nodule volume</span> attributes. By contrast, text-only conditioning (top) produces little corresponding visual change.</p></div>
+</section>
+
+<aside class="tldr" id="tldr"><strong>TL;DR</strong><p>We introduce a lightweight conditioning framework that enriches pretrained generative models with precise control over domain-specific <span class="attr-numerical">numerical</span> and <span class="attr-categorical">categorical</span> attributes, improving both generation quality and attribute adherence over text-only conditioning.</p></aside>
+
+<section class="chapter abstract" id="abstract"><h2>Abstract</h2><p>Modern generative models increasingly emphasize open-ended control through natural language. Yet, many real-world applications demand a different capability: the ability to precisely generate content according to a well-defined set of domain-specific attributes. Achieving such control requires learning how numerical measurements and categorical labels manifest visually, as well as how their interdependencies shape the generated content. To this end, we propose a lightweight conditioning framework that enriches pretrained generators with domain-specific attribute control. Our unified attribute encoder guides a generative backbone through complementary pathways of global feature modulation and fine-grained attribute-level cross-attention. Extensive experiments across diverse domains, including 3D chest CT synthesis and satellite image generation, demonstrate substantial improvements in generation quality and attribute adherence over text-only conditioning. Moreover, we demonstrate the downstream utility of our approach by using attribute-controlled synthetic CT volumes to augment training data and improve clinical screening performance.</p></section>
+
+<section class="chapter" id="method"><h2>How it works</h2>
+<p class="intro">To capture how attributes jointly shape the output, we embed each <span class="attr-numerical">numerical</span> or <span class="attr-categorical">categorical</span> field into <span class="attribute-tokens">attribute tokens</span> and process them together with a learned summary token <i class="summary-token">s</i>. We inject these conditions into the pretrained backbone through two complementary pathways: <strong>global conditioning</strong> and <strong>attribute cross-attention</strong>.</p>
+<p class="intro">First, the summary token <i class="summary-token">s</i> provides global context by modulating the intermediate features of the <strong>frozen</strong> pretrained generator through AdaLN. Second, a separate gated cross-attention branch provides fine-grained control by allowing the generator to attend to individual <span class="attribute-tokens">attribute tokens</span> alongside its original text conditioning. We initialize the summary projection and attention gate to zero, preserving the pretrained behavior while gradually introducing the new conditioning signals.</p>
+<figure class="method-anim" id="method-anim">
+<div class="mf-card">
+<svg class="mf-svg" viewBox="0 0 2400 1200" role="img" aria-labelledby="mf-desc">
+<desc id="mf-desc">Method overview. An attribute encoder embeds each numerical or categorical attribute with its own encoder f1 to fK, processes the field tokens together with a learned summary token s in a cross-attribute encoder, and conditions a frozen pretrained generator in two ways: the summary token joins the timestep embedding and modulates the backbone through AdaLN, and the attribute tokens e1 to eK feed a new cross-attention branch whose output is added through a zero-initialized gate. The generator denoises the input noise for T steps into the output.</desc>
+<defs><marker id="mf-ah" viewBox="0 0 10 10" refX="9" refY="5" markerUnits="userSpaceOnUse" markerWidth="17" markerHeight="17" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#222"/></marker><marker id="mf-ah-acc" viewBox="0 0 10 10" refX="9" refY="5" markerUnits="userSpaceOnUse" markerWidth="17" markerHeight="17" orient="auto"><path d="M0 0L10 5L0 10z" fill="#d63384"/></marker><linearGradient id="mf-xattr" x1="0" x2="1"><stop offset="0" stop-color="#FFE6C6"/><stop offset=".55" stop-color="#FDD2A0"/><stop offset=".8" stop-color="#E9F3EE"/><stop offset="1" stop-color="#D8F0CE"/></linearGradient><filter id="mf-shadow" x="-5%" y="-10%" width="110%" height="130%"><feDropShadow dx="0" dy="5" stdDeviation="5" flood-opacity=".22"/></filter><symbol id="mf-fourier" viewBox="-20 -20 40 40"><circle r="17" fill="#fff" stroke="#111" stroke-width="3.5"/><path d="M-11 0C-8 -11 -3 -11 0 0S8 11 11 0" fill="none" stroke="#111" stroke-width="3.5"/></symbol><symbol id="mf-plus" viewBox="-20 -20 40 40"><circle r="17" fill="#111"/><path d="M-10 0H10M0 -10V10" stroke="#fff" stroke-width="5"/></symbol></defs>
+<rect x="375" y="546" width="1633" height="392" rx="20" fill="#F1F7FF" filter="url(#mf-shadow)" data-s="1" data-d="0"/>
+<g data-s="1" data-d="0"><text x="30" y="668" font-size="40">Input noise <tspan font-weight="700" font-style="italic">z</tspan><tspan font-size="28" dy="9" font-weight="700" font-style="italic">T</tspan></text><image data-href="assets/method/noise.webp" x="32" y="683" width="225" height="225"/></g>
+<g data-s="1" data-d="300"><path d="M277 783h30v-14l24 26l-24 26v-14h-30z" fill="#F4B183" stroke="#2F5597" stroke-width="3" stroke-linejoin="round"/><text x="374" y="806" font-size="44" text-anchor="middle" font-weight="700">•••</text></g>
+<g data-s="1" data-d="500"><text x="560" y="662" font-size="40" text-anchor="middle"><tspan>z</tspan><tspan font-size="28" dy="9">t</tspan><tspan dy="-9">​</tspan></text><image data-href="assets/method/zt.webp" x="447" y="683" width="225" height="225"/></g>
+<g class="mf-pop" data-s="1" data-d="700"><rect x="727" y="683" width="94" height="223" rx="12" fill="#D9D9D9"/><text font-size="40" text-anchor="middle" dominant-baseline="central" transform="translate(774 795) rotate(-90)">Self-Attn</text></g>
+<g class="mf-pop mf-keep" data-s="1" data-d="900"><rect x="964" y="812" width="254" height="88" rx="12" fill="#D9D9D9"/><text x="1091" y="858" font-size="40" text-anchor="middle" dominant-baseline="central">Cross-Attn</text></g>
+<g class="mf-pop" data-s="1" data-d="1100"><rect x="1580" y="683" width="94" height="223" rx="12" fill="#D9D9D9"/><text font-size="40" text-anchor="middle" dominant-baseline="central" transform="translate(1627 795) rotate(-90)">FFN</text></g>
+<path d="M672 795H725" pathLength="1" fill="none" stroke="#222" stroke-width="3" marker-end="url(#mf-ah)" class="mf-draw" data-s="1" data-d="600"/>
+<path d="M821 795H910" pathLength="1" fill="none" stroke="#222" stroke-width="3" class="mf-draw" data-s="1" data-d="900"/>
+<path d="M910 795V858H962" pathLength="1" fill="none" stroke="#222" stroke-width="3" marker-end="url(#mf-ah)" class="mf-draw mf-keep" data-s="1" data-d="1000"/>
+<path d="M1218 858H1500V815" pathLength="1" fill="none" stroke="#222" stroke-width="3" marker-end="url(#mf-ah)" class="mf-draw mf-keep" data-s="1" data-d="1200"/>
+<use href="#mf-plus" x="1482" y="777" width="36" height="36" class="mf-pop mf-keep" data-s="1" data-d="1300"/>
+<path d="M1518 795H1578" pathLength="1" fill="none" stroke="#222" stroke-width="3" marker-end="url(#mf-ah)" class="mf-draw" data-s="1" data-d="1400"/>
+<g data-s="1" data-d="1500"><text x="615" y="595" font-size="40" text-anchor="end">Time <tspan font-weight="700" font-style="italic">t</tspan></text></g>
+<path d="M638 580H750" pathLength="1" fill="none" stroke="#222" stroke-width="3" marker-end="url(#mf-ah)" class="mf-draw" data-s="1" data-d="1600"/>
+<use href="#mf-fourier" x="752" y="562" width="36" height="36" class="mf-pop" data-s="1" data-d="1700"/>
+<path d="M788 580H895V600" pathLength="1" fill="none" stroke="#222" stroke-width="3" marker-end="url(#mf-ah)" class="mf-draw" data-s="1" data-d="1800"/>
+<g data-s="1" data-d="1700"><rect x="1523" y="1050" width="849" height="92" rx="18" fill="none" stroke="#1F3864" stroke-width="3.5" stroke-dasharray="16 10"/><use href="#mf-fourier" x="1546" y="1076" width="36" height="36"/><text x="1594" y="1108" font-size="38" font-style="italic" fill="#555">Fourier Embedding</text></g>
+<g class="mf-pop" data-s="1" data-d="1900"><rect x="804" y="602" width="180" height="48" rx="6" fill="#D9D9D9"/><text x="894" y="627" font-size="40" text-anchor="middle" dominant-baseline="central">AdaLN</text></g>
+<path d="M804 627H775V681" pathLength="1" fill="none" stroke="#222" stroke-width="3" marker-end="url(#mf-ah)" class="mf-draw" data-s="1" data-d="2100"/>
+<path d="M984 627H1078a12 12 0 0 1 24 0H1628V679" pathLength="1" fill="none" stroke="#222" stroke-width="3" marker-end="url(#mf-ah)" class="mf-draw" data-s="1" data-d="2100"/>
+<g data-s="2" data-d="0"><text x="40" y="985" font-size="40">Text prompt <tspan font-weight="700" font-style="italic">p</tspan></text><rect x="35" y="996" width="911" height="196" rx="28" fill="#fff" stroke="#222" stroke-width="3"/><text font-size="40" font-style="italic"><tspan x="52" y="1060">“A CT scan of <tspan fill="#23826F">male</tspan> patient, <tspan fill="#E97132">45</tspan> year olds, nodule</tspan><tspan x="52" y="1111">volume <tspan fill="#E97132">416.2</tspan> mm³, pleural effusion <tspan fill="#E97132">0</tspan> ml, <tspan fill="#23826F">0</tspan></tspan><tspan x="52" y="1162">consolidation, … Findings: viral pneumonia in … ”</tspan></text></g>
+<path d="M948 1095H996" pathLength="1" fill="none" stroke="#222" stroke-width="3" marker-end="url(#mf-ah)" class="mf-draw" data-s="2" data-d="500"/>
+<g class="mf-pop" data-s="2" data-d="800"><path d="M1000 1010L1178 1036V1152L1000 1180Z" fill="#D9D9D9"/><text x="1089" y="1084" font-size="40" text-anchor="middle">Text</text><text x="1089" y="1134" font-size="40" text-anchor="middle">Encoder</text></g>
+<path d="M1090 1020V904" pathLength="1" fill="none" stroke="#222" stroke-width="3" marker-end="url(#mf-ah)" class="mf-draw mf-keep" data-s="2" data-d="1200"/>
+<g data-s="3" data-d="0"><text x="182" y="68" font-size="40" text-anchor="middle">Structured</text><text x="182" y="118" font-size="40" text-anchor="middle">attributes <tspan font-weight="700" font-style="italic">a</tspan></text><path d="M336 14c-14 0-20 6-20 18v24c0 10-6 16-16 16c10 0 16 6 16 16v24c0 12 6 18 20 18" fill="none" stroke="#222" stroke-width="3"/></g>
+<g class="mf-pop" data-s="3" data-d="0"><text x="456" y="45" font-size="40" font-weight="700" text-anchor="middle">Age</text><rect x="390" y="66" width="133" height="68" rx="10" fill="#fff" stroke="#222" stroke-width="3"/><text x="456" y="113" font-size="42" text-anchor="middle" fill="#E97132">45</text><text x="530" y="113" font-size="38">yrs</text></g>
+<g class="mf-pop" data-s="3" data-d="200"><text x="755" y="45" font-size="40" font-weight="700" text-anchor="middle">Nodule volume</text><rect x="689" y="66" width="133" height="68" rx="10" fill="#fff" stroke="#222" stroke-width="3"/><text x="755" y="113" font-size="42" text-anchor="middle" fill="#E97132">416.2</text><text x="829" y="113" font-size="38">mm³</text></g>
+<g class="mf-pop" data-s="3" data-d="400"><text x="1055" y="45" font-size="40" font-weight="700" text-anchor="middle">Pleural effusion</text><rect x="989" y="66" width="133" height="68" rx="10" fill="#fff" stroke="#222" stroke-width="3"/><text x="1055" y="113" font-size="42" text-anchor="middle" fill="#E97132">0</text><text x="1129" y="113" font-size="38">ml</text></g>
+<g class="mf-pop" data-s="3" data-d="600"><text x="1354" y="45" font-size="40" font-weight="700" text-anchor="middle">Spacing Z</text><rect x="1288" y="66" width="133" height="68" rx="10" fill="#fff" stroke="#222" stroke-width="3"/><text x="1354" y="113" font-size="42" text-anchor="middle" fill="#E97132">2.71</text><text x="1428" y="113" font-size="38">mm</text></g>
+<text x="1652" y="112" font-size="44" text-anchor="middle" font-weight="700" data-s="3" data-d="800">…</text>
+<g class="mf-pop" data-s="3" data-d="1000"><text x="1952" y="45" font-size="40" font-weight="700" text-anchor="middle">Sex</text><rect x="1886" y="66" width="133" height="68" rx="10" fill="#fff" stroke="#222" stroke-width="3"/><text x="1952" y="113" font-size="42" text-anchor="middle" fill="#23826F">M</text></g>
+<g class="mf-pop" data-s="3" data-d="1200"><text x="2251" y="45" font-size="40" font-weight="700" text-anchor="middle">Consolidation</text><rect x="2185" y="66" width="133" height="68" rx="10" fill="#fff" stroke="#222" stroke-width="3"/><text x="2251" y="113" font-size="42" text-anchor="middle" fill="#23826F">0</text></g>
+<rect x="6" y="152" width="2366" height="220" rx="20" fill="#FDB1AD" filter="url(#mf-shadow)" data-s="4" data-d="0"/>
+<g data-s="4" data-d="200"><text x="122" y="220" font-size="42" font-weight="700" text-anchor="middle">Attribute</text><text x="122" y="272" font-size="42" font-weight="700" text-anchor="middle">Encoder</text></g>
+<image data-href="assets/method/fire.webp" x="2346" y="122" width="44" height="54" data-s="4" data-d="300"/>
+<g class="mf-pop" data-s="5" data-d="0"><rect x="233" y="177" width="67" height="67" rx="8" fill="#0E9ED4"/><text x="266" y="224" font-size="44" font-style="italic" fill="#fff" text-anchor="middle">s</text></g>
+<path d="M456 134V174" pathLength="1" fill="none" stroke="#222" stroke-width="3" marker-end="url(#mf-ah)" class="mf-draw" data-s="4" data-d="400"/>
+<g class="mf-pop" data-s="4" data-d="600"><rect x="413" y="176" width="86" height="69" rx="10" fill="#FFD7A7"/><text x="452" y="224" font-size="42" text-anchor="middle"><tspan font-style="italic">f</tspan><tspan font-size="28" dy="9" font-style="italic">1</tspan><tspan dy="-9">​</tspan></text></g>
+<path d="M755 134V174" pathLength="1" fill="none" stroke="#222" stroke-width="3" marker-end="url(#mf-ah)" class="mf-draw" data-s="4" data-d="520"/>
+<g class="mf-pop" data-s="4" data-d="720"><rect x="712" y="176" width="86" height="69" rx="10" fill="#FFD7A7"/><text x="751" y="224" font-size="42" text-anchor="middle"><tspan font-style="italic">f</tspan><tspan font-size="28" dy="9" font-style="italic">2</tspan><tspan dy="-9">​</tspan></text></g>
+<path d="M1055 134V174" pathLength="1" fill="none" stroke="#222" stroke-width="3" marker-end="url(#mf-ah)" class="mf-draw" data-s="4" data-d="640"/>
+<g class="mf-pop" data-s="4" data-d="840"><rect x="1012" y="176" width="86" height="69" rx="10" fill="#FFD7A7"/><text x="1051" y="224" font-size="42" text-anchor="middle"><tspan font-style="italic">f</tspan><tspan font-size="28" dy="9" font-style="italic">3</tspan><tspan dy="-9">​</tspan></text></g>
+<path d="M1354 134V174" pathLength="1" fill="none" stroke="#222" stroke-width="3" marker-end="url(#mf-ah)" class="mf-draw" data-s="4" data-d="760"/>
+<g class="mf-pop" data-s="4" data-d="960"><rect x="1311" y="176" width="86" height="69" rx="10" fill="#FFD7A7"/><text x="1350" y="224" font-size="42" text-anchor="middle"><tspan font-style="italic">f</tspan><tspan font-size="28" dy="9" font-style="italic">4</tspan><tspan dy="-9">​</tspan></text></g>
+<text x="1652" y="226" font-size="44" text-anchor="middle" font-weight="700" data-s="4" data-d="1080">…</text>
+<path d="M1952 134V174" pathLength="1" fill="none" stroke="#222" stroke-width="3" marker-end="url(#mf-ah)" class="mf-draw" data-s="4" data-d="1000"/>
+<g class="mf-pop" data-s="4" data-d="1200"><rect x="1909" y="176" width="86" height="69" rx="10" fill="#E4F2EC"/><text x="1948" y="224" font-size="42" text-anchor="middle"><tspan font-style="italic">f</tspan><tspan font-size="28" dy="9" font-style="italic">K−1</tspan><tspan dy="-9">​</tspan></text></g>
+<path d="M2251 134V174" pathLength="1" fill="none" stroke="#222" stroke-width="3" marker-end="url(#mf-ah)" class="mf-draw" data-s="4" data-d="1120"/>
+<g class="mf-pop" data-s="4" data-d="1320"><rect x="2208" y="176" width="86" height="69" rx="10" fill="#E4F2EC"/><text x="2247" y="224" font-size="42" text-anchor="middle"><tspan font-style="italic">f</tspan><tspan font-size="28" dy="9" font-style="italic">K</tspan><tspan dy="-9">​</tspan></text></g>
+<rect class="mf-hl" x="225" y="169" width="83" height="83" rx="12" data-s="5" data-d="200" data-u="2300"/>
+<path d="M190 404L234 254" pathLength="1" fill="none" stroke="#d63384" stroke-width="3.5" marker-end="url(#mf-ah-acc)" class="mf-draw" data-s="5" data-d="200" data-u="1000"/>
+<path d="M266 245V269" pathLength="1" fill="none" stroke="#222" stroke-width="3" marker-end="url(#mf-ah)" class="mf-draw" data-s="5" data-d="1000"/>
+<path d="M456 245V269" pathLength="1" fill="none" stroke="#222" stroke-width="3" marker-end="url(#mf-ah)" class="mf-draw" data-s="5" data-d="1000"/>
+<path d="M755 245V269" pathLength="1" fill="none" stroke="#222" stroke-width="3" marker-end="url(#mf-ah)" class="mf-draw" data-s="5" data-d="1000"/>
+<path d="M1055 245V269" pathLength="1" fill="none" stroke="#222" stroke-width="3" marker-end="url(#mf-ah)" class="mf-draw" data-s="5" data-d="1000"/>
+<path d="M1354 245V269" pathLength="1" fill="none" stroke="#222" stroke-width="3" marker-end="url(#mf-ah)" class="mf-draw" data-s="5" data-d="1000"/>
+<path d="M1952 245V269" pathLength="1" fill="none" stroke="#222" stroke-width="3" marker-end="url(#mf-ah)" class="mf-draw" data-s="5" data-d="1000"/>
+<path d="M2251 245V269" pathLength="1" fill="none" stroke="#222" stroke-width="3" marker-end="url(#mf-ah)" class="mf-draw" data-s="5" data-d="1000"/>
+<g class="mf-wipe" data-s="5" data-d="1300"><rect x="218" y="271" width="2132" height="76" rx="10" fill="url(#mf-xattr)"/><text x="1284" y="322" font-size="42" text-anchor="middle">Cross-Attribute Encoder</text></g>
+<path d="M266 347V404" pathLength="1" fill="none" stroke="#222" stroke-width="3" marker-end="url(#mf-ah)" class="mf-draw" data-s="5" data-d="2400"/>
+<path d="M456 347V404" pathLength="1" fill="none" stroke="#222" stroke-width="3" marker-end="url(#mf-ah)" class="mf-draw" data-s="5" data-d="2400"/>
+<path d="M755 347V404" pathLength="1" fill="none" stroke="#222" stroke-width="3" marker-end="url(#mf-ah)" class="mf-draw" data-s="5" data-d="2400"/>
+<path d="M1055 347V404" pathLength="1" fill="none" stroke="#222" stroke-width="3" marker-end="url(#mf-ah)" class="mf-draw" data-s="5" data-d="2400"/>
+<path d="M1354 347V404" pathLength="1" fill="none" stroke="#222" stroke-width="3" marker-end="url(#mf-ah)" class="mf-draw" data-s="5" data-d="2400"/>
+<text x="1652" y="456" font-size="44" text-anchor="middle" font-weight="700" data-s="5" data-d="2500">…</text>
+<path d="M1952 347V404" pathLength="1" fill="none" stroke="#222" stroke-width="3" marker-end="url(#mf-ah)" class="mf-draw" data-s="5" data-d="2400"/>
+<path d="M2251 347V404" pathLength="1" fill="none" stroke="#222" stroke-width="3" marker-end="url(#mf-ah)" class="mf-draw" data-s="5" data-d="2400"/>
+<g class="mf-pop" data-s="5" data-d="2500"><rect x="232" y="406" width="67" height="67" rx="8" fill="#0E9ED4"/><text x="266" y="453" font-size="44" font-style="italic" fill="#fff" text-anchor="middle">s</text></g>
+<g class="mf-pop" data-s="5" data-d="2500"><rect x="413" y="406" width="86" height="69" rx="10" fill="#FFD7A7"/><text x="452" y="454" font-size="42" text-anchor="middle"><tspan font-style="italic">e</tspan><tspan font-size="28" dy="9" font-style="italic">1</tspan><tspan dy="-9">​</tspan></text></g>
+<g class="mf-pop" data-s="5" data-d="2600"><rect x="712" y="406" width="86" height="69" rx="10" fill="#FFD7A7"/><text x="751" y="454" font-size="42" text-anchor="middle"><tspan font-style="italic">e</tspan><tspan font-size="28" dy="9" font-style="italic">2</tspan><tspan dy="-9">​</tspan></text></g>
+<g class="mf-pop" data-s="5" data-d="2700"><rect x="1012" y="406" width="86" height="69" rx="10" fill="#FFD7A7"/><text x="1051" y="454" font-size="42" text-anchor="middle"><tspan font-style="italic">e</tspan><tspan font-size="28" dy="9" font-style="italic">3</tspan><tspan dy="-9">​</tspan></text></g>
+<g class="mf-pop" data-s="5" data-d="2800"><rect x="1311" y="406" width="86" height="69" rx="10" fill="#FFD7A7"/><text x="1350" y="454" font-size="42" text-anchor="middle"><tspan font-style="italic">e</tspan><tspan font-size="28" dy="9" font-style="italic">4</tspan><tspan dy="-9">​</tspan></text></g>
+<g class="mf-pop" data-s="5" data-d="3000"><rect x="1909" y="406" width="86" height="69" rx="10" fill="#E4F2EC"/><text x="1948" y="454" font-size="42" text-anchor="middle"><tspan font-style="italic">e</tspan><tspan font-size="28" dy="9" font-style="italic">K−1</tspan><tspan dy="-9">​</tspan></text></g>
+<g class="mf-pop" data-s="5" data-d="3100"><rect x="2208" y="406" width="86" height="69" rx="10" fill="#E4F2EC"/><text x="2247" y="454" font-size="42" text-anchor="middle"><tspan font-style="italic">e</tspan><tspan font-size="28" dy="9" font-style="italic">K</tspan><tspan dy="-9">​</tspan></text></g>
+<g data-s="5" data-d="200"><text x="138" y="440" font-size="38" text-anchor="middle">Learned</text><text x="138" y="485" font-size="38" text-anchor="middle">summary</text><text x="138" y="530" font-size="38" text-anchor="middle">token</text></g>
+<path d="M266 474V518H697V560" pathLength="1" fill="none" stroke="#222" stroke-width="4" marker-end="url(#mf-ah)" class="mf-draw" data-s="6" data-d="0"/>
+<use href="#mf-plus" x="679" y="562" width="36" height="36" class="mf-pop" data-s="6" data-d="1000"/>
+<rect class="mf-hl" x="796" y="594" width="196" height="64" rx="10" data-s="6" data-d="1300" data-u="2900"/>
+<path class="mf-hl" d="M804 627H775V681M984 627H1078a12 12 0 0 1 24 0H1628V679" fill="none" data-s="6" data-d="1300" data-u="2900"/>
+<path d="M456 474V494" pathLength="1" fill="none" stroke="#222" stroke-width="3" class="mf-draw" data-s="7" data-d="0"/>
+<path d="M755 474V494" pathLength="1" fill="none" stroke="#222" stroke-width="3" class="mf-draw" data-s="7" data-d="0"/>
+<path d="M1055 474V494" pathLength="1" fill="none" stroke="#222" stroke-width="3" class="mf-draw" data-s="7" data-d="0"/>
+<path d="M1354 474V494" pathLength="1" fill="none" stroke="#222" stroke-width="3" class="mf-draw" data-s="7" data-d="0"/>
+<path d="M1952 474V494" pathLength="1" fill="none" stroke="#222" stroke-width="3" class="mf-draw" data-s="7" data-d="0"/>
+<path d="M2251 474V494" pathLength="1" fill="none" stroke="#222" stroke-width="3" class="mf-draw" data-s="7" data-d="0"/>
+<path d="M457 494H2252" pathLength="1" fill="none" stroke="#222" stroke-width="3" class="mf-draw" data-s="7" data-d="300"/>
+<path d="M1090 494V686" pathLength="1" fill="none" stroke="#222" stroke-width="3" marker-end="url(#mf-ah)" class="mf-draw mf-keep" data-s="7" data-d="800"/>
+<g class="mf-pop mf-keep" data-s="7" data-d="1300"><rect x="964" y="688" width="254" height="88" rx="12" fill="#FCAFAC"/><text x="1091" y="734" font-size="40" text-anchor="middle" dominant-baseline="central">Cross-Attn</text></g>
+<image data-href="assets/method/fire.webp" x="1189" y="660" width="44" height="54" class="mf-keep" data-s="7" data-d="1500"/>
+<g data-s="7" data-d="1500"><image data-href="assets/method/fire.webp" x="1962" y="1070" width="40" height="49"/><text x="2016" y="1108" font-size="38" font-style="italic" fill="#555">Trainable module</text></g>
+<path d="M910 795V733H962" pathLength="1" fill="none" stroke="#222" stroke-width="3" marker-end="url(#mf-ah)" class="mf-draw mf-keep" data-s="7" data-d="1500"/>
+<g id="mf-gate-path" class="mf-keep" data-s="7" data-d="1700">
+<path d="M1218 733H1500V775" pathLength="1" fill="none" stroke="#222" stroke-width="3" marker-end="url(#mf-ah)" class="mf-draw mf-keep" data-s="7" data-d="1700"/>
+</g>
+<text x="1250" y="718" font-size="38" font-style="italic" class="mf-keep" data-s="7" data-d="2000">zero-init gate</text>
+<rect class="mf-hl" x="404" y="398" width="1900" height="84" rx="14" data-s="7" data-d="1300" data-u="3100"/>
+<rect class="mf-hl" x="956" y="680" width="270" height="104" rx="14" data-s="7" data-d="1300" data-u="3100"/>
+<path class="mf-hl" d="M457 494H2252M1090 494V680" fill="none" data-s="7" data-d="1300" data-u="3100"/>
+<g class="mf-callout mf-keep" data-s="8" data-d="300" data-u="7200"><path d="M1390 745V955" fill="none" stroke="#d63384" stroke-width="3" stroke-dasharray="10 8"/><rect x="1236" y="955" width="1150" height="238" rx="18" fill="#fff" stroke="#d63384" stroke-width="3"/><text x="1262" y="1002" font-size="36" font-weight="700" fill="#d63384">Zero-init gate</text><text x="1262" y="1058" font-size="38"><tspan font-style="italic">F′</tspan> = <tspan font-style="italic">F</tspan><tspan font-size="26" dy="8" font-style="italic">t</tspan><tspan dy="-8">​</tspan> + 𝒜<tspan font-size="26" dy="8">0</tspan><tspan dy="-8">(</tspan><tspan font-style="italic">F</tspan><tspan font-size="26" dy="8" font-style="italic">t</tspan><tspan dy="-8">​</tspan>, <tspan font-style="italic">p</tspan>) + <tspan fill="#d63384" font-weight="700">tanh(<tspan font-style="italic">γ</tspan>)</tspan> · 𝒜<tspan font-size="26" dy="8" font-style="italic">a</tspan><tspan dy="-8">(</tspan><tspan font-style="italic">F</tspan><tspan font-size="26" dy="8" font-style="italic">t</tspan><tspan dy="-8">​</tspan>, <tspan font-style="italic">H</tspan>)</text><g class="mf-phase0"><text x="1262" y="1116" font-size="32">At initialization <tspan font-style="italic">γ</tspan> = 0, so tanh(<tspan font-style="italic">γ</tspan>) = 0: the attribute</text><text x="1262" y="1160" font-size="32">branch adds nothing and the pretrained update is kept.</text></g><g class="mf-phase1"><text x="1262" y="1116" font-size="32">During training <tspan font-style="italic">γ</tspan> is learned, so the gated attribute</text><text x="1262" y="1160" font-size="32">branch gradually steers the generation.</text></g><path d="M2150 1165H2367M2150 1165V986" stroke="#666" stroke-width="2.5" fill="none"/><path d="M2150 1000H2355" stroke="#bbb" stroke-width="2" stroke-dasharray="6 6" fill="none"/><polyline points="2150.0,1165.0 2155.1,1154.7 2160.2,1144.5 2165.4,1134.4 2170.5,1124.6 2175.6,1115.1 2180.8,1105.9 2185.9,1097.1 2191.0,1088.8 2196.1,1080.9 2201.2,1073.5 2206.4,1066.6 2211.5,1060.2 2216.6,1054.3 2221.8,1048.9 2226.9,1043.9 2232.0,1039.3 2237.1,1035.2 2242.2,1031.5 2247.4,1028.1 2252.5,1025.0 2257.6,1022.3 2262.8,1019.8 2267.9,1017.6 2273.0,1015.7 2278.1,1013.9 2283.2,1012.3 2288.4,1010.9 2293.5,1009.7 2298.6,1008.6 2303.8,1007.6 2308.9,1006.7 2314.0,1005.9 2319.1,1005.2 2324.2,1004.6 2329.4,1004.1 2334.5,1003.6 2339.6,1003.2 2344.8,1002.8 2349.9,1002.5 2355.0,1002.2" fill="none" stroke="#d63384" stroke-width="4"/><text x="2363" y="1155" font-size="28" font-style="italic" text-anchor="end">γ</text><text x="2160" y="996" font-size="26">tanh(<tspan font-style="italic">γ</tspan>)</text><circle id="mf-gate-dot" cx="2150" cy="1165" r="10" fill="#d63384" stroke="#fff" stroke-width="3"/></g>
+<path d="M1674 795H1727" pathLength="1" fill="none" stroke="#222" stroke-width="3" marker-end="url(#mf-ah)" class="mf-draw" data-s="9" data-d="0"/>
+<g data-s="9" data-d="300"><text x="1841" y="662" font-size="40" text-anchor="middle"><tspan>z</tspan><tspan font-size="28" dy="9">t−1</tspan><tspan dy="-9">​</tspan></text><image data-href="assets/method/zt1.webp" x="1729" y="683" width="225" height="225"/></g>
+<g data-s="9" data-d="700"><text x="2012" y="806" font-size="44" text-anchor="middle" font-weight="700">•••</text><path d="M2047 783h30v-14l24 26l-24 26v-14h-30z" fill="#F4B183" stroke="#2F5597" stroke-width="3" stroke-linejoin="round"/></g>
+<g data-s="9" data-d="1100"><text x="2233" y="662" font-size="40" text-anchor="middle">Output <tspan font-weight="700" font-style="italic">ẑ</tspan><tspan font-size="28" dy="9" font-weight="700">0</tspan></text><image data-href="assets/method/out.webp" x="2121" y="683" width="225" height="225"/></g>
+<text x="2015" y="960" font-size="38" font-style="italic" data-s="9" data-d="1400">×T steps</text>
+</svg>
+<input class="tz-seek" type="range" min="0" max="35600" step="10" value="0" aria-label="Scrub through the method animation (Space pauses or resumes)">
+<p class="sr" role="status"></p>
+</div>
+<figcaption class="mf-step" aria-live="polite"></figcaption>
+</figure>
+</section>
+
+<section class="chapter" id="results"><h2>Results</h2>
+<p class="intro">We adapt pretrained generators in three domains, from 3D chest CT (CT-RATE) and satellite imagery (fMoW) to a controlled toy setting (Sprites character videos), and compare against text-only conditioning of the same backbone. Rows marked <strong>w/ ours</strong> add our structured conditioning; <strong>best results are in bold</strong>.</p>
+
+<h3 class="subhead" id="results-ct">CT Synthesis Performance</h3>
+<p class="intro">On CT-RATE, structured conditioning improves both volume-level and slice-level FID for all three CT backbones. Text2CT shows the largest reduction in mean slice FID, from 0.89 to 0.53.</p>
+<div class="table-wrap"><table class="ct-fid">
+<thead><tr class="group"><th></th><th colspan="5">FID ↓</th></tr>
+<tr><th>Method</th><th>3D</th><th>Axial</th><th>Coronal</th><th>Sagittal</th><th>Avg</th></tr></thead>
+<tbody>
+<tr><td>MAISI-v2</td><td>0.33</td><td>0.88</td><td>0.92</td><td>1.04</td><td>0.95</td></tr>
+<tr class="ours"><td>w/ ours</td><td><strong>0.13</strong></td><td><strong>0.81</strong></td><td><strong>0.73</strong></td><td><strong>0.52</strong></td><td><strong>0.69</strong></td></tr>
+<tr class="sep"><td>Text2CT</td><td>0.11</td><td>0.89</td><td>0.97</td><td>0.81</td><td>0.89</td></tr>
+<tr class="ours"><td>w/ ours</td><td><strong>0.05</strong></td><td><strong>0.71</strong></td><td><strong>0.44</strong></td><td><strong>0.43</strong></td><td><strong>0.53</strong></td></tr>
+<tr class="sep"><td>Text baseline</td><td>0.10</td><td>0.59</td><td>0.93</td><td>0.67</td><td>0.73</td></tr>
+<tr class="ours"><td>w/ ours</td><td><strong>0.09</strong></td><td><strong>0.54</strong></td><td><strong>0.83</strong></td><td><strong>0.63</strong></td><td><strong>0.66</strong></td></tr>
+</tbody></table></div>
+<p class="table-note"><em>* Volume-level (3D) and slice-level (axial, coronal, sagittal) FID; Avg is the mean slice FID.</em></p>
+<figure class="qv" data-set="ct" aria-labelledby="ct-cap"><div class="qv-body"></div>
+<figcaption id="ct-cap">Drag the slider to move through the same axial slice in every volume. Each badge gives the number of highlighted pixels in that slice. <span data-sweep-note></span></figcaption>
+</figure>
+<h4 class="subsubhead" id="results-ct-screening">Downstream CT Screening</h4>
+<p class="intro">A CT-Net classifier for 18 chest abnormalities, trained on 1K real scans with or without synthetic scans. With 1K synthetic scans, ours more than doubles F1 over text-only Text2CT (16.7 vs. 7.39); the advantage persists at 5K.</p>
+<div class="table-wrap"><table>
+<thead><tr><th>Training data</th><th>AUROC</th><th>F1</th><th>Precision</th><th>Recall</th></tr></thead>
+<tbody>
+<tr><td>1K real</td><td>73.4</td><td>15.3</td><td>33.1</td><td>13.8</td></tr>
+<tr class="sep"><td>+ 1K text-only Text2CT</td><td>73.6</td><td>7.39</td><td>14.6</td><td>6.30</td></tr>
+<tr class="ours"><td>+ 1K our Text2CT</td><td><strong>74.4</strong></td><td><strong>16.7</strong></td><td><strong>38.3</strong></td><td><strong>14.4</strong></td></tr>
+<tr class="sep"><td>+ 5K text-only Text2CT</td><td>75.7</td><td>17.4</td><td><strong>34.7</strong></td><td>14.5</td></tr>
+<tr class="ours"><td>+ 5K our Text2CT</td><td><strong>76.3</strong></td><td><strong>18.2</strong></td><td>33.2</td><td><strong>14.8</strong></td></tr>
+</tbody></table></div>
+
+<h3 class="subhead" id="results-satellite">Satellite Image Generation Performance</h3>
+<p class="intro">On fMoW, our method leads on all five metrics, ahead of the satellite-specific generators DiffusionSat and FlowSat and the adapted baselines Att-Adapter and AttriCtrl. It raises retrieval R@10 against paired real scenes from 32.4% to 48.0% over the text baseline.</p>
+<div class="table-wrap"><table class="sat-table">
+<thead><tr class="group"><th></th><th colspan="3">Generation quality</th><th colspan="2">Image retrieval</th></tr>
+<tr><th>Method</th><th>FID ↓</th><th>LPIPS ↓</th><th>DINO ↑</th><th>R@1 ↑</th><th>R@10 ↑</th></tr></thead>
+<tbody>
+<tr><td>DiffusionSat</td><td>29.5</td><td>0.647</td><td>0.691</td><td>0.2</td><td>1.9</td></tr>
+<tr><td>FlowSat</td><td>24.9</td><td>0.632</td><td>0.709</td><td>2.9</td><td>15.5</td></tr>
+<tr><td>Att-Adapter<sup>†</sup></td><td>30.7</td><td>0.675</td><td>0.550</td><td>0.0</td><td>0.2</td></tr>
+<tr><td>AttriCtrl<sup>†</sup></td><td>21.0</td><td>0.603</td><td>0.753</td><td>12.5</td><td>46.2</td></tr>
+<tr class="sep"><td>Text baseline</td><td>21.8</td><td>0.609</td><td>0.740</td><td>7.8</td><td>32.4</td></tr>
+<tr class="ours"><td>w/ ours</td><td><strong>20.5</strong></td><td><strong>0.601</strong></td><td><strong>0.754</strong></td><td><strong>13.5</strong></td><td><strong>48.0</strong></td></tr>
+</tbody></table></div>
+<p class="table-note">† We implemented Att-Adapter and AttriCtrl and adapted them to satellite image generation.</p>
+<figure class="qv" data-set="satellite" aria-labelledby="sat-cap"><div class="qv-body"></div>
+<figcaption id="sat-cap" data-sweep-note></figcaption>
+</figure>
+
+<h3 class="subhead" id="results-sprites">Video Character Generation Performance</h3>
+<p class="intro">On the Sprites dataset, structured conditioning improves every generation-quality metric over the text baseline, achieving the lower mean numerical error and the higher mean categorical accuracy, with the largest gain in character scale (Δ 0.011 vs 0.179). </p>
+<div class="table-wrap"><table class="dense">
+<thead>
+<tr class="group"><th></th><th colspan="4">Generation quality</th><th colspan="7">Numerical attributes, Δ ↓</th><th colspan="7">Categorical attributes, accuracy (%) ↑</th></tr>
+<tr><th>Attribute input</th><th>FID ↓</th><th>LPIPS ↓</th><th>SSIM ↑</th><th>PSNR ↑</th><th>BG</th><th>Body</th><th>Bottom</th><th>Top</th><th>Hair</th><th>Scale</th><th>All</th><th>Body</th><th>Bottom</th><th>Top</th><th>Hair</th><th>Action</th><th>View</th><th>All</th></tr>
+</thead>
+<tbody>
+<tr><td>Text</td><td>29.91</td><td>0.118</td><td>0.684</td><td>16.94</td><td><strong>0.010</strong></td><td>0.082</td><td>0.101</td><td>0.064</td><td>0.094</td><td>0.179</td><td>0.077</td><td>69.7</td><td>90.7</td><td><strong>99.7</strong></td><td><strong>100.0</strong></td><td>98.7</td><td>100.0</td><td>93.1</td></tr>
+<tr class="ours"><td>w/ ours</td><td><strong>22.70</strong></td><td><strong>0.024</strong></td><td><strong>0.869</strong></td><td><strong>21.85</strong></td><td>0.011</td><td><strong>0.073</strong></td><td><strong>0.098</strong></td><td><strong>0.062</strong></td><td><strong>0.076</strong></td><td><strong>0.011</strong></td><td><strong>0.061</strong></td><td><strong>76.0</strong></td><td><strong>92.0</strong></td><td>99.3</td><td>99.7</td><td><strong>99.7</strong></td><td>100.0</td><td><strong>94.4</strong></td></tr>
+</tbody></table></div>
+<p class="table-note">Δ is the mean absolute error between requested attributes and those predicted from the generated clip by trained attribute predictors. BG: background. Bottom/Top: bottomwear/topwear.</p>
+<figure class="qv" data-set="sprites" aria-labelledby="sprites-cap"><div class="qv-body"></div>
+<figcaption id="sprites-cap"><strong>Our method follows the requested scale, while the text-only baseline shows little change in character size.</strong> Δ is the scale error estimated by a trained attribute regressor.</figcaption>
+</figure>
+
+<h3 class="subhead" id="results-ablation">Ablation</h3>
+<p class="intro">Removing any component degrades performance, with the largest drop caused by removing the attribute cross-attention 𝒜<sub>a</sub>. Freezing the attribute encoder at its random initialization (†) also substantially worsens FID and scale error, highlighting the importance of learning attribute representations. Combining all components yields the best overall performance.</p>
+<div class="table-wrap"><table>
+<thead><tr><th>Enc.</th><th>AdaLN</th><th>𝒜<sub>a</sub></th><th>FID ↓</th><th>LPIPS ↓</th><th>PSNR ↑</th><th>Δ<sub>scale</sub> ↓</th><th>Δ<sub>all</sub> ↓</th><th>Acc<sub>all</sub> ↑</th></tr></thead>
+<tbody>
+<tr><td class="c"></td><td class="c"></td><td class="c"></td><td>29.9</td><td>0.118</td><td>16.94</td><td>0.179</td><td>0.077</td><td>93.1</td></tr>
+<tr><td class="c">✓</td><td class="c">✓</td><td class="c"></td><td>31.3</td><td>0.033</td><td>20.74</td><td>0.016</td><td>0.071</td><td>91.1</td></tr>
+<tr><td class="c">✓</td><td class="c"></td><td class="c">✓</td><td>23.6</td><td>0.028</td><td>21.40</td><td>0.012</td><td>0.063</td><td><strong>94.4</strong></td></tr>
+<tr><td class="c">✓†</td><td class="c">✓</td><td class="c">✓</td><td>30.3</td><td>0.071</td><td>17.84</td><td>0.092</td><td>0.075</td><td>91.1</td></tr>
+<tr class="ours"><td class="c">✓</td><td class="c">✓</td><td class="c">✓</td><td><strong>22.7</strong></td><td><strong>0.024</strong></td><td><strong>21.85</strong></td><td><strong>0.011</strong></td><td><strong>0.061</strong></td><td><strong>94.4</strong></td></tr>
+</tbody></table></div>
+<p class="table-note">The all-blank row denotes the text-only baseline. Enc.: attribute encoder; 𝒜<sub>a</sub>: attribute cross-attention; †: encoder frozen at random initialization. Δ<sub>scale</sub> and Δ<sub>all</sub>: mean absolute error for scale and across all numerical dimensions; Acc<sub>all</sub>: mean categorical accuracy (%).</p>
+</section>
+
+<section class="chapter" id="citation"><div class="citation-title"><h2>BibTeX</h2><button id="copy">Copy citation</button></div><pre><code>@article{phung2026beprecise,
+  title   = {Be Precise: Enriching Pretrained Generators with Structured Attribute Control},
+  author  = {Phung, Hao and Liu, Fengbei and Richter, Ilan and Estrin, Deborah and Sabuncu, Mert R. and Averbuch-Elor, Hadar},
+  journal = {arXiv preprint arXiv:&lt;tbd&gt;},
+  year    = {2026}
+}</code></pre><span id="copy-status" role="status"></span></section>
+
+<section class="chapter" id="acknowledgements"><h2>Acknowledgements</h2>
+<p class="intro">This work was partially supported by funding from NewYork-Presbyterian for the NYP-Cornell Cardiovascular AI Collaboration. We gratefully acknowledge use of the research computing resources of the Empire AI Consortium, Inc, with support from Empire State Development of the State of New York, the Simons Foundation, and the Secunda Family Foundation (<a href="https://doi.org/10.1145/3708035.3736070">Bloom et al., 2025</a>). This work also utilized computational resources provided by the Cornell G3 AI computing cluster. Access to these resources was supported in part through the Cornell AI Initiative. We also gratefully acknowledge Jayant Raikhelkar, MD, of Advanced Heart Failure and Transplant Cardiology at Columbia University Irving Medical Center (<a href="mailto:jkr2146@cumc.columbia.edu">jkr2146@cumc.columbia.edu</a>), for his contribution to the internal cardiovascular dataset used in our preliminary research experiments.</p>
+</section>
+</main></body></html>
