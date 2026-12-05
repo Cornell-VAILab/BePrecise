@@ -3,8 +3,8 @@
 *{box-sizing:border-box}html{scroll-behavior:smooth;scroll-padding-top:2rem}
 body{margin:0;background:var(--bg);color:var(--text);font:16px/1.6 Inter,"Helvetica Neue",Arial,sans-serif}
 a{color:inherit}a:hover{text-decoration:underline}button{font:inherit}
-button{border:1px solid var(--line);border-radius:7px;background:#fff;color:var(--text);padding:.42rem .85rem;cursor:pointer}
-button:hover:enabled{border-color:#8a8f99}
+button,.links a{border:1px solid var(--line);border-radius:7px;background:#fff;color:var(--text);padding:.42rem .85rem;cursor:pointer}
+button:hover:enabled,.links a:hover{border-color:#8a8f99}
 a:focus-visible,button:focus-visible{outline:2px solid #2f6fd6;outline-offset:3px}
 main{max-width:1220px;margin:auto;padding-inline:clamp(16px,4vw,60px)}
 
@@ -36,7 +36,8 @@ main{max-width:1220px;margin:auto;padding-inline:clamp(16px,4vw,60px)}
 .authors a:hover{text-decoration-color:currentColor}sup{font-size:.65em;color:#5a5e68}
 .todo{color:#a86b00}
 .links{display:flex;justify-content:center;gap:8px;flex-wrap:wrap}
-.links button{display:inline-flex;align-items:center;gap:5px;cursor:default;border-radius:100px;background:var(--panel);font-size:.85rem}
+.links :is(a,button){display:inline-flex;align-items:center;gap:5px;border-radius:100px;background:var(--panel);font-size:.85rem}
+.links a{text-decoration:none}.links button{cursor:default}
 .links svg{width:17px;height:17px}.links small{color:var(--muted);margin-left:5px;font-size:.62rem;letter-spacing:.08em}
 
 /* Chapters */
