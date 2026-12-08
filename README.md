@@ -25,7 +25,7 @@
 @article{phung2026beprecise,
   title   = {Be Precise: Enriching Pretrained Generators with Structured Attribute Control},
   author  = {Phung, Hao and Liu, Fengbei and Richter, Ilan and Estrin, Deborah and Sabuncu, Mert R. and Averbuch-Elor, Hadar},
-  journal = {arXiv preprint arXiv:<tbd>},
+  journal = {arXiv preprint arXiv:2612.08204},
   year    = {2026}
 }
 ```
